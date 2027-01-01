@@ -59,7 +59,7 @@ function showChanges(){
  return '<div class=proposal><h3>Proposed changes</h3>'+s.proposal.map(c=>'<div class=revision><b>'+clean(c.label)+'</b><small>Current · '+clean(c.from)+'</small><strong>'+clean(c.to)+'</strong></div>').join('')+'<div class=flex>'+btn('Apply changes','applyCoach()','lime')+btn('Keep my plan','declineCoach()','plain')+'</div></div>'
 }
 function note(content){
- s.chat??=[];s.chat.push({role:'assistant',content});s.chat=s.chat.slice(-24);s.proposal=null;save();refreshCoach()
+ s.chat??=[];s.chat.push({role:'assistant',content,gemini:cloud});s.chat=s.chat.slice(-24);s.proposal=null;save();refreshCoach()
 }
 function declineCoach(){note('Kept the current plan.')}
 function applyCoach(){
@@ -102,26 +102,31 @@ function fillCoach(text){draft=text;const box=document.getElementById('coachText
 function askCoach(text=''){go(5);fillCoach(text)}
 function toggleModel(){
  if(waiting)return
- cloud=!cloud;failure='';refreshCoach()
+ if(cloud){cloud=false;failure='';refreshCoach();return}
+ if(s.custom){popup('Gemini sample mode','<p>Personal plans stay on this device. Use Reset demo to return to the fictional sample week before enabling Gemini.</p>');return}
+ popup('Try Gemini','<p>For adults exploring the fictional investor demo. Google may review and use free-tier prompts and responses to improve its products.</p><p>Sending shares the fictional week, sample logs, your prompt and recent Gemini turns. Your local chat stays private. Do not enter personal, sensitive, medical or confidential information.</p><p><a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Google terms</a></p>'+btn('I’m 18+ · Use sample data','enableGemini()','lime')+btn('Stay local','modal.close()'))
+}
+function enableGemini(){
+ modal.close();cloud=true;failure='';draft='';refreshCoach()
 }
 function coachPage(){
  const intro='I’m your Forma coach. '+fullDays[d]+' is a '+(workout()[0]==='Recovery'?'recovery day':minutes()+'-minute training day')+'. You’ve logged '+logged()+' of '+(3+q.snack)+' meals. How are you feeling, and what would you like to change?'
- queueMicrotask(renderSetup);return '<div class="grid coachGrid"><div class="panel coachBox"><div class=row><div class=flex><span class=coachIcon>'+ico('Coach')+'</span><div><h2>Forma AI</h2><small>'+(cloud?'Cloud · GPT-4.1 mini':'On-device · English')+'</small></div></div>'+btn('Clear chat','clearCoach()','link')+'</div><div id=thread aria-live=polite>'+(!s.chat?.length?'<div class=bubble>'+intro+'</div>':'')+(s.chat||[]).map(m=>'<div class="bubble '+(m.role==='user'?'mine':'')+'">'+(m.via?'<small>'+clean(m.via)+'</small>':'')+clean(m.content)+'</div>').join('')+(waiting?'<div class=bubble>Reviewing your week…</div>':'')+(failure?'<p role=alert>'+clean(failure)+'</p>':'')+showChanges()+'</div>'+(!s.chat?.length&&!waiting?'<div class=suggestions>'+prompts.map((x,i)=>btn(x,'fillCoach(prompts['+i+'])','plain')).join('')+'</div>':'')+'<div id=setupCoach class=sub aria-live=polite></div><div class=engine><small>'+(cloud?'Cloud coach':'Local coach')+'</small>'+btn(cloud?'Use on-device':'Try cloud AI','toggleModel()','link')+'</div><form id=sendCoach onsubmit="event.preventDefault();sendCoachMessage()"><textarea id=coachText aria-label="Message coach" rows=2 maxlength=700 required placeholder="How did training feel today?" oninput="draft=this.value" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey&&!event.isComposing){event.preventDefault();this.form.requestSubmit()}">'+clean(draft)+'</textarea><button class=lime '+(waiting?'disabled':'')+'>Send</button></form><small>'+(cloud?'Sending shares this message, recent chat including local turns, preferences, plan and logs with OpenAI via Vercel AI Gateway. Requires active credits.':'Messages stay in this browser in local mode. Uses an installed browser language model when available, otherwise intent matching.')+' Use sample data only. No medical advice.</small></div><div class=stack><div class=panel><h2>Coach context</h2><p>'+fullDays[d]+' · '+goals[q.goal]+'</p>'+schedule()+'<div class=revision><b>'+workout()[0]+'</b><small>'+done()+' of '+items(d).length+' steps · '+levels[q.level]+'</small>'+btn('View training','go(1)','plain')+'</div><div class=revision><b>'+diet[q.diet]+'</b><small>'+logged()+' meals logged · '+s.water[d]*250+' ml</small>'+btn('View meals','go(2)','plain')+'</div>'+(s.undoAI?btn('Undo last update','undoCoach()','back'):'')+'</div><div class="panel dark"><h2>Session feedback</h2><p>How did '+days[d]+' feel?</p><div class=flex>'+['Easy','Right','Hard'].map((x,i)=>btn(x,'effort('+i+')',s.effort?.[d]===x?'done':'')).join('')+'</div><p><small>Included with your next message.</small></p></div></div></div>'
+ queueMicrotask(renderSetup);return '<div class="grid coachGrid"><div class="panel coachBox"><div class=row><div class=flex><span class=coachIcon>'+ico('Coach')+'</span><div><h2>Forma AI</h2><small>'+(cloud?'Gemini 3.1 Flash-Lite':'On-device · English')+'</small></div></div>'+btn('Clear chat','clearCoach()','link')+'</div><div id=thread aria-live=polite>'+(!s.chat?.length?'<div class=bubble>'+intro+'</div>':'')+(s.chat||[]).map(m=>'<div class="bubble '+(m.role==='user'?'mine':'')+'">'+(m.via?'<small>'+clean(m.via)+'</small>':'')+clean(m.content)+'</div>').join('')+(waiting?'<div class=bubble>Reviewing your week…</div>':'')+(failure?'<p role=alert>'+clean(failure)+'</p>':'')+showChanges()+'</div>'+(!s.chat?.length&&!waiting?'<div class=suggestions>'+prompts.map((x,i)=>btn(x,'fillCoach(prompts['+i+'])','plain')).join('')+'</div>':'')+'<div id=setupCoach class=sub aria-live=polite></div><div class=engine><small>'+(cloud?'Gemini demo':'Local coach')+'</small>'+btn(cloud?'Use on-device':'Try Gemini','toggleModel()','link')+'</div><form id=sendCoach onsubmit="event.preventDefault();sendCoachMessage()"><textarea id=coachText aria-label="Message coach" rows=2 maxlength=700 required placeholder="How did training feel today?" oninput="draft=this.value" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey&&!event.isComposing){event.preventDefault();this.form.requestSubmit()}">'+clean(draft)+'</textarea><button class=lime '+(waiting?'disabled':'')+'>Send</button></form><small>'+(cloud?'Google may review free-tier messages. Use only fictional prompts.':'Messages stay in this browser in local mode. Uses an installed browser language model when available, otherwise intent matching.')+' Use sample data only. No medical advice.</small></div><div class=stack><div class=panel><h2>Coach context</h2><p>'+fullDays[d]+' · '+goals[q.goal]+'</p>'+schedule()+'<div class=revision><b>'+workout()[0]+'</b><small>'+done()+' of '+items(d).length+' steps · '+levels[q.level]+'</small>'+btn('View training','go(1)','plain')+'</div><div class=revision><b>'+diet[q.diet]+'</b><small>'+logged()+' meals logged · '+s.water[d]*250+' ml</small>'+btn('View meals','go(2)','plain')+'</div>'+(s.undoAI?btn('Undo last update','undoCoach()','back'):'')+'</div><div class="panel dark"><h2>Session feedback</h2><p>How did '+days[d]+' feel?</p><div class=flex>'+['Easy','Right','Hard'].map((x,i)=>btn(x,'effort('+i+')',s.effort?.[d]===x?'done':'')).join('')+'</div><p><small>Included with your next message.</small></p></div></div></div>'
 }
 function effort(i){s.effort??={};s.effort[d]=['Easy','Right','Hard'][i];refreshCoach()}
 async function sendCoachMessage(){
  const message=document.getElementById('coachText').value.trim()
  if(!message||waiting)return
  const state=s,epoch=chatEpoch,day=d
- const context=getSummary(),history=(s.chat||[]).slice(-8).map(m=>({role:m.role,content:m.content.slice(0,1000)}))
+ const context=getSummary(),history=(s.chat||[]).filter(m=>!cloud||m.gemini).slice(-8).map(m=>({role:m.role,content:m.content.slice(0,1000)}))
  const before=JSON.stringify(context)
- s.chat??=[];s.chat.push({role:'user',content:message})
+ s.chat??=[];s.chat.push({role:'user',content:message,gemini:cloud&&!safety(message)})
  waiting=true;draft='';failure='';s.proposal=null;refreshCoach()
  try{
  let data
- if(!cloud||safety(message))data=await onDevice({message,context,history})
+ if(!cloud||s.custom||safety(message))data=await onDevice({message,context,history})
  else{
- const res=await fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json','X-Forma':'coach'},body:JSON.stringify({message,context,history}),signal:AbortSignal.timeout(35000)})
+ const res=await fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json','X-Forma':'coach'},body:JSON.stringify({message,context:{...context,demo:!s.custom},history,demoConsent:cloud}),signal:AbortSignal.timeout(35000)})
  data=await res.json()
  if(epoch!==chatEpoch||state!==s)return
  if(!res.ok)throw Error(data.error||'Unable to reach the coach.')
@@ -129,7 +134,7 @@ async function sendCoachMessage(){
  const valid=day===d&&JSON.stringify(getSummary())===before
  const changes=valid?allowedChanges(data):[]
  s.proposal=changes.length?changes:null
- s.chat.push({role:'assistant',via:data.via||'Cloud',content:data.reply+(!valid?'\nYour plan or selected day changed, so I discarded the proposed edits.':!changes.length&&(data.training.length||data.meals.length)?'\nNo eligible changes. Your plan is unchanged.':'')})
+ s.chat.push({role:'assistant',gemini:cloud&&!data.via,via:data.via||'Gemini 3.1 Flash-Lite',content:data.reply+(!valid?'\nYour plan or selected day changed, so I discarded the proposed edits.':!changes.length&&(data.training.length||data.meals.length)?'\nNo eligible changes. Your plan is unchanged.':'')})
  s.chat=s.chat.slice(-24)
  }catch(e){
  if(epoch===chatEpoch&&state===s){s.chat.pop();draft=message;failure=e.message.length<130&&!e.message.includes('<')?e.message:'Coach unavailable. Your plan is unchanged. Try again.'}

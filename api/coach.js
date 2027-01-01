@@ -25,20 +25,24 @@ module.exports=async function(req,res){
  try{
  const {context,history,message}=req.body||{}
  if(typeof message!=='string'||!message.trim()||message.length>700||!context||!Array.isArray(context.week)||context.week.length!==7||!Array.isArray(history)||history.length>8||history.some(m=>!['user','assistant'].includes(m.role)||typeof m.content!=='string'||m.content.length>1100)||JSON.stringify(context).length>21000)return fail(400,'Please shorten your message or reload the plan.')
- const {getVercelOidcToken}=await import('@vercel/oidc')
- const auth=process.env.AI_GATEWAY_API_KEY||await getVercelOidcToken().catch(()=>null)
- if(!auth)return fail(503,'AI authentication is unavailable. Your plan is unchanged.')
- const response=await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{
- method:'POST',headers:{Authorization:'Bearer '+auth,'Content-Type':'application/json'},
- body:JSON.stringify({model:process.env.AI_GATEWAY_MODEL||'openai/gpt-4.1-mini',max_tokens:720,temperature:0.25,
- messages:[{role:'system',content:instruction},...history.map(({role,content})=>({role,content})),{role:'user',content:JSON.stringify({plan:context,latestMessage:message})}],
- response_format:{type:'json_schema',json_schema:{name:'forma',strict:true,schema}}}),signal:AbortSignal.timeout(23000)})
+ const key=(process.env.Gemini_API||process.env.GEMINI_API_KEY||'').trim()
+ if(!key)return fail(503,'Gemini is not configured. Use local mode.')
+ if(req.body.demoConsent!==true||context.demo!==true)return fail(403,'Gemini is available for the adult sample demo only.')
+ const country=req.headers['x-vercel-ip-country']
+ if(country&&!['IN','US','CA','AU','NZ','SG','JP','BR','MX','ZA','AE','PH','ID','MY','KR'].includes(country))return fail(403,'Gemini demo unavailable in this region. Local mode works here.')
+ if([message,...history.map(x=>x.content)].some(x=>/[^\s@]+@[^\s@]+|(?:\d[ +().-]*){9,}|https?:|my (name|address|email|number) is|api[_ ]?key|AIza[\w-]{20}/i.test(x)))return fail(400,'Use fictional prompts without contact details or credentials.')
+ const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',{
+ method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},
+ body:JSON.stringify({
+ systemInstruction:{parts:[{text:instruction+' Use concise natural language. Model only the fictional demo member, never solicit real personal data or give medical advice. Answer in the language of the latest user turn. Use numeric choice IDs exactly as listed. Return only valid JSON.'}]},
+ contents:[{role:'user',parts:[{text:JSON.stringify({fictionalPlan:context,earlierTurns:history.map(({role,content})=>({role,content})),latestMessage:message})}]}],
+ generationConfig:{maxOutputTokens:1500,responseMimeType:'application/json',responseJsonSchema:schema}}),signal:AbortSignal.timeout(24000)})
  if(!response.ok){
- console.warn('Gateway status',response.status)
- return fail(503,[402,403].includes(response.status)?'Cloud access unavailable. Switch to on-device mode and resend.':'Coach is temporarily unavailable. Try again shortly.')
+ console.warn('Gemini status',response.status)
+ return fail(response.status===429?429:503,response.status===429?'Gemini quota reached. Use local mode or try later.':'Gemini could not respond. Use local mode or try again.')
  }
  const payload=await response.json()
- const out=JSON.parse(payload.choices[0].message.content)
+ const out=JSON.parse(payload.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text).join(''))
  if(typeof out.reply!=='string'||!out.reply.trim()||!Array.isArray(out.meals)||!Array.isArray(out.training))throw Error()
  res.status(200).json({reply:out.reply.slice(0,1000),training:out.training.slice(0,7),meals:out.meals.slice(0,12)})
  }catch{return fail(502,'The coach could not finish that reply. Please try again.')}
