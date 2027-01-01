@@ -1,0 +1,3 @@
+const coach=require('./api/coach.js')
+const res={setHeader(){},status(n){this.code=n;return this},json(data){console.log('Forma model check',this.code||200, data.error||[data.reply?.length,data.training?.length,data.meals?.length].join('/'))}}
+coach({method:'POST',headers:{'x-forma':'coach','content-type':'application/json'},body:{demoConsent:true,history:[],message:'For our fictional demo, shorten the workout to 20 minutes and replace dinner with tofu.',context:{demo:true,selectedDay:0,week:[{day:0,work:'strength',minutes:45,options:['quick'],editable:['dinner']},1,2,3,4,5,6],menus:{d:['0 Tofu with rice']}}}},res)

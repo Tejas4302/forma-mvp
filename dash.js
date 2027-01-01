@@ -80,7 +80,7 @@ function begin(){
 function showStep(){
  clearInterval(clock)
  const x=items(d)[session],idx=lifts.flat().filter((x,i,a)=>a.indexOf(x)===i).indexOf(x.split(' · ')[0]),[clip,cue]=movements[idx<0?17:idx]
- popup('Step '+(session+1)+' of '+items(d).length,'<video controls autoplay muted loop playsinline src="/clips/'+clip+'.mp4"></video><h3>'+x+'</h3><p>'+cue+'</p><small>Animated guide · Move at your own pace and stop if anything hurts.</small>'+btn(session===items(d).length-1?'Finish session':'Complete step','finishStep()','lime')+btn('Pause and exit','modal.close()'))
+ popup('Step '+(session+1)+' of '+items(d).length,'<video controls autoplay loop playsinline src="/clips/'+clip+'.mp4"></video>'+guideControls()+'<h3>'+x+'</h3><p>'+cue+'</p><small>3D guide · Move at your own pace and stop if anything hurts.</small>'+btn(session===items(d).length-1?'Finish session':'Complete step','finishStep()','lime')+btn('Pause and exit','modal.close()'))
 }
 function finishStep(){
  s.checks[d+'-'+session]=true;plan();session++

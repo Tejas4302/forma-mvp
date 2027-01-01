@@ -13,3 +13,5 @@
 @media(max-width:400px){#sidebar button{font-size:10px}.coachBox .row{gap:2px}.coachBox .link{font-size:12px}}
 .engine{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eee;padding-top:6px}.engine .link{text-decoration:underline}.bubble small{display:block;font-size:12px;font-weight:bold;margin-bottom:4px}.coachBox #thread{flex:1 0 auto;max-height:47vh}.coachGrid .days{flex-wrap:nowrap}.coachGrid .days .day{min-width:0}.coachGrid .days .day small{font-size:10px}
 #setupCoach{font-size:13px}#setupCoach:empty{display:none}#setupCoach button{margin-top:8px}#thread .proposal{flex:none}
+
+.guide{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:10px 0 16px}.guide button{font-size:13px;padding:11px 4px;background:#eff1ee}.guide button:first-child{background:#c1f547}.guide button:hover{background:#cddbbb}dialog video{max-height:46vh;background:#121411}

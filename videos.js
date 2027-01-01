@@ -21,7 +21,17 @@ const movements=[
 function demo(i){
  let name=workout()[1][i].split(' · ')[0],n=lifts.flat().filter((x,i,a)=>a.indexOf(x)===i).indexOf(name)
  const [clip,cue]=movements[n<0?17:n]
- film.innerHTML='<div class=row><h2>'+(n<0?'Walking':name)+'</h2>'+btn('Close','film.close()')+'</div><video autoplay muted playsinline controls loop src="/clips/'+clip+'.mp4"></video><div class=row><small>Animated guide</small>'+btn('Half speed','speed(this)')+'</div><p>'+cue+'</p><small>Use a comfortable range. Stop if anything hurts.</small>'
+ film.innerHTML='<div class=row><h2>'+(n<0?'Walking':name)+'</h2>'+btn('Close','film.close()')+'</div><video autoplay playsinline controls loop src="/clips/'+clip+'.mp4"></video>'+guideControls()+'<p>'+cue+'</p><small>Use a comfortable range. Stop if anything hurts.</small>'
  film.showModal()
 }
-function speed(b){const v=film.querySelector('video');v.playbackRate=v.playbackRate===1?.5:1;b.textContent=v.playbackRate===1?'Half speed':'Normal speed'}
+function speed(b){const v=b.closest("dialog").querySelector('video');v.playbackRate=v.playbackRate===1?.5:1;b.textContent=v.playbackRate===1?'Half speed':'Normal speed'}
+
+function guideControls(){
+ return '<div class="guide">'+btn('Replay guide','replayGuide(this)')+btn('Mute','muteGuide(this)','soundButton')+btn('Half speed','speed(this)')+'</div>'
+}
+function replayGuide(b){const v=b.closest('dialog').querySelector('video');v.currentTime=0;v.play().catch(()=>{})}
+function muteGuide(b){const v=b.closest('dialog').querySelector('video');v.muted=!v.muted;if(!v.muted)v.play().catch(()=>{})}
+document.addEventListener('volumechange',event=>{
+ const v=event.target
+ if(v.tagName==='VIDEO'){const b=v.closest('dialog')?.querySelector('.soundButton');if(b)b.textContent=v.muted?'Unmute':'Mute'}
+},true)
