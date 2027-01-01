@@ -25,7 +25,8 @@ module.exports=async function(req,res){
  try{
  const {context,history,message}=req.body||{}
  if(typeof message!=='string'||!message.trim()||message.length>700||!context||!Array.isArray(context.week)||context.week.length!==7||!Array.isArray(history)||history.length>8||history.some(m=>!['user','assistant'].includes(m.role)||typeof m.content!=='string'||m.content.length>1100)||JSON.stringify(context).length>14500)return fail(400,'Please shorten your message or reload the plan.')
- const auth=process.env.AI_GATEWAY_API_KEY||process.env.VERCEL_OIDC_TOKEN
+ const {getVercelOidcToken}=await import('@vercel/oidc')
+ const auth=process.env.AI_GATEWAY_API_KEY||await getVercelOidcToken().catch(()=>null)
  if(!auth)return fail(503,'AI authentication is unavailable. Your plan is unchanged.')
  const response=await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{
  method:'POST',headers:{Authorization:'Bearer '+auth,'Content-Type':'application/json'},
