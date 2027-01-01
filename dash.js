@@ -13,7 +13,7 @@ const logo='<div class=logo><span class=mark><i></i><i></i><i></i></span>Forma</
 let page=0,clock,session=0,restUntil=0
 const initial=()=>({q:{goal:0,level:1,gear:1,freq:3,time:2,diet:0,food:2,snack:1,safe:0},checks:{},adjust:0,meals:{},votes:{},logs:{},water:[7,6,5,0,0,0,0],day:2})
 const experts=()=>({people:[{id:'c',name:'Arjun Rao',role:'Coach',specialty:'Strength & conditioning',credential:'Strength coaching',languages:'English, Kannada',bio:'I help busy professionals build strength with short, repeatable sessions.'},{id:'n',name:'Maya Shah',role:'Dietitian',specialty:'Indian sports nutrition',credential:'Nutrition & dietetics',languages:'English, Hindi',bio:'I build practical meal routines around Indian kitchens and plant proteins.'}],reviews:[]})
-function startDemo(){draft='';failure='';waiting=false;chatEpoch++;
+function startDemo(){cloud=false;draft='';failure='';waiting=false;chatEpoch++;
  s=initial();q=s.q;d=2
  init()
  for(let i=0;i<2;i++){items(i).forEach((_,j)=>s.checks[i+'-'+j]=true);for(let j=0;j<4;j++)s.logs[i+'-'+j]=true}
@@ -35,7 +35,7 @@ const mealName=i=>s.meals[d+'-'+i].name+kExtra(i)
 const iconBtn=(name,fn,c='circle')=>'<button aria-label="'+name+'" class="'+c+'" onclick="'+fn+'">'+ico(name)+'</button>'
 function go(i){modal.close();if(i===4)return openTeam();page=i;plan();scrollTo(0,0)}
 function popup(title,content){modal.innerHTML='<div class=row><h2>'+title+'</h2>'+iconBtn('close','modal.close()')+'</div>'+content;if(!modal.open)modal.showModal();modal.scrollTop=0}
-function profile(){popup('Your plan','<p>'+goals[q.goal]+' · '+levels[q.level]+' · '+gear[q.gear]+'</p><p>'+(q.freq+2)+' sessions a week · '+times[q.time]+' minutes<br>'+diet[q.diet]+' · '+(3+q.snack)+' meals a day</p><small>This prototype saves changes locally. Use sample details only. Creating a new plan replaces this demo week.</small>'+btn('Personalise my plan','modal.close();step=0;q={...s.q};quiz();scrollTo(0,0)','lime')+btn('Restore sample week','resetDemo()','back')+'<p><small>Planning rules and AI coaching use your feedback. Messages send recent chat, preferences, plan and logs to OpenAI via Vercel AI Gateway. Professional profiles and reviews are simulated. For general fitness only.</small></p>')}
+function profile(){popup('Your plan','<p>'+goals[q.goal]+' · '+levels[q.level]+' · '+gear[q.gear]+'</p><p>'+(q.freq+2)+' sessions a week · '+times[q.time]+' minutes<br>'+diet[q.diet]+' · '+(3+q.snack)+' meals a day</p><small>This prototype saves changes locally. Use sample details only. Creating a new plan replaces this demo week.</small>'+btn('Personalise my plan','modal.close();step=0;q={...s.q};quiz();scrollTo(0,0)','lime')+btn('Restore sample week','resetDemo()','back')+'<p><small>Planning rules and AI coaching use your feedback. Optional cloud messages send recent chat, preferences, plan and logs to OpenAI via Vercel AI Gateway. Professional profiles and reviews are simulated. For general fitness only.</small></p>')}
 function resetDemo(){if(confirm('Restore the sample week and remove local demo changes?')){modal.close();startDemo();scrollTo(0,0)}}
 function plan(){
  init();s.day=d;save()

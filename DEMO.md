@@ -13,10 +13,14 @@ Deploy this repository at the root of a Vercel project with the Other preset. Th
 
 ## Scope
 
-This is a local-first simulation with fictional people. Profiles, reviews, check-ins and progress use browser storage. There is no cross-device sync, clinical verification, live chat, or payment processing. Never enter real health information. The sample week is fixed so the demo is repeatable. The coach uses a live generative model. The planner uses rules and meal preference scores. Sending a message shares the recent conversation and a selected plan summary with OpenAI through Vercel AI Gateway. Do not use real health data. All exercise clips are illustrative. A qualified professional should review the training and nutrition content before use outside a demo.
+This is a local-first simulation with fictional people. Profiles, reviews, check-ins and progress use browser storage. There is no cross-device sync, clinical verification, live chat, or payment processing. Never enter real health information. The sample week is fixed so the demo is repeatable. The on-device coach uses TF-IDF intent retrieval and constrained meal ranking. Optional cloud mode uses a live generative model when the Vercel team has AI Gateway access. The planner uses rules and meal preference scores. Sending a cloud message shares the recent conversation and a selected plan summary with OpenAI through Vercel AI Gateway. Do not use real health data. All exercise clips are illustrative. A qualified professional should review the training and nutrition content before use outside a demo.
 
 ## AI demo
 
-Start with a reset sample week. Open Coach and send “I am tired and have 20 minutes. Make training easier and swap dinner for Indian lentils.” Review the exact changes and apply them. Follow up with “What changed and how am I doing this week?” Check Training and Nutrition. Undo in Coach before logging the updated items.
+Start with a reset sample week in on-device mode. Open Coach and send “I am tired and have 20 minutes. Make training easier and swap dinner for Indian lentils.” Review the exact changes and apply them. Follow up with “What changed and how am I doing this week?” Check Training and Nutrition. Undo in Coach before logging the updated items.
 
 Per-instance throttling limits requests in this demo. Before wider launch add authenticated sessions, durable quotas, privacy controls and clinical review.
+
+### Coach modes
+
+Local is the default. If the browser already has an available LanguageModel, Forma tries structured generation on device first. If unavailable or incompatible it falls back to intent matching. Each answer identifies its source. English intent matching, saved feedback, and plan actions run on the device. Cloud mode requires Vercel AI Gateway activation and credits. With the default model it sends the latest message, up to eight previous messages, and a weekly summary to OpenAI via the Vercel function. Clear chat before switching if you do not want to include local messages. No background uploads. On-device mode remains available if the gateway rejects a request.
