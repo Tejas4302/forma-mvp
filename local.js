@@ -122,3 +122,28 @@ async function onDevice(input){
  return {reply:out.reply.slice(0,1000),training:out.training.slice(0,7),meals:out.meals.slice(0,12),via:'On-device · Language model'}
  }catch{return fallback()}finally{session?.destroy()}
 }
+
+let modelState='checking',downloadStatus=''
+function renderSetup(){
+ const region=document.getElementById('setupCoach')
+ if(!region||cloud)return
+ if(modelState==='downloadable'){
+ region.innerHTML='<small>Optional · Your browser can install an on-device language model. A large download may be required. Use unmetered Wi-Fi.</small>'+btn('Enable free language model','installCoachModel()','plain')
+ }else region.textContent=downloadStatus||({available:'Browser model installed · Each reply shows its source.',unavailable:'English intent matching is active on this device.',downloading:'Your browser is downloading its language model.'})[modelState]||''
+}
+async function probeCoach(){
+ try{modelState=globalThis.LanguageModel?await LanguageModel.availability():'unavailable'}catch{modelState='unavailable'}
+ renderSetup()
+}
+async function installCoachModel(){
+ if(modelState!=='downloadable')return
+ modelState='downloading';downloadStatus='Preparing the browser model…';renderSetup()
+ try{
+ const session=await LanguageModel.create({monitor(m){
+ m.addEventListener('downloadprogress',e=>{downloadStatus='Downloading browser model · '+Math.round(100*e.loaded)+'%';renderSetup()})
+ }})
+ session.destroy();downloadStatus='';await probeCoach()
+ }catch{
+ modelState='unavailable';downloadStatus='Installation did not finish. Local intent matching is still active. Reload to retry.';renderSetup()
+ }
+}

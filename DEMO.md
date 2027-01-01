@@ -24,3 +24,5 @@ Per-instance throttling limits requests in this demo. Before wider launch add au
 ### Coach modes
 
 Local is the default. If the browser already has an available LanguageModel, Forma tries structured generation on device first. If unavailable or incompatible it falls back to intent matching. Each answer identifies its source. English intent matching, saved feedback, and plan actions run on the device. Cloud mode requires Vercel AI Gateway activation and credits. With the default model it sends the latest message, up to eight previous messages, and a weekly summary to OpenAI via the Vercel function. Clear chat before switching if you do not want to include local messages. No background uploads. On-device mode remains available if the gateway rejects a request.
+
+On eligible desktop browsers, choose Enable free language model when offered. This asks the browser to download its built-in model. The chat works with the English intent matcher even without a download.

@@ -99,3 +99,4 @@ function newWeek(){
  chatEpoch++;waiting=false;draft='';failure='';s.proposal=null;s.undoAI=null;s.effort={};s.energy={};s.week=(s.week||0)+1;s.logs={};s.water=Array(7).fill(0);s.meals={};s.checks={};s.adapt={};s.short={};s.basket={};d=0;go(0)
 }
 if(s){d=s.day??0;plan()}else startDemo()
+probeCoach()
