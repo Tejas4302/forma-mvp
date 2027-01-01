@@ -21,7 +21,7 @@ const [title,sub,html,ready]=[
 ['Is this plan right for you?','Forma is designed for adults aged 18–64 without special dietary or exercise needs.',options('safe',['Yes, that fits me','I need tailored guidance'],['No pregnancy, eating disorder, food allergies, active injuries or medical restrictions apply.','I’m outside this range, pregnant, managing an eating disorder, have allergies, pain or other health needs.'])+(q.safe===1?'<p>Check with a qualified clinician or dietitian for an individual plan. Forma cannot safely account for these needs.</p>':''),q.safe===0]
 ][step]
 app.innerHTML='<section class="'+(step?'later':'')+'"><aside><strong>Your pace.<br><em>Your plan.</em></strong></aside><main><div class=top>Step '+(step+1)+' of 5<small>'+(s?btn('Cancel','plan()'):'About 2 min')+'</small></div><div class=track>'+Array.from({length:5},(_,i)=>'<i class="'+(i<=step?'filled':'')+'"></i>').join('')+'</div><h1>'+title+'</h1><p>'+sub+'</p>'+html+'<div class=actions>'+(step?btn('Back','move(-1)','back'):'')+'<button class=primary '+(ready?'':'disabled')+' onclick="move(1)">'+(step===4?'Create my plan':'Continue')+'</button></div></main></section>'}
-function move(n){step+=n;if(step<5)quiz();else{d=0;page=0;s={custom:true,q:{...q},votes:{},meals:{},checks:{},adjust:0};save();plan()}scrollTo(0,0)}
+function move(n){step+=n;if(step<5)quiz();else{draft='';waiting=false;failure='';chatEpoch++;d=0;page=0;s={custom:true,q:{...q},votes:{},meals:{},checks:{},adjust:0};save();plan()}scrollTo(0,0)}
 const food=[
 [['Moong dal chilla with mint chutney and guava','Vegetable poha with chickpeas and orange','Idli with vegetable sambar and banana','Besan cheela with tomato and papaya','Vegetable upma with green gram and berries'],['Oats, soy milk, banana and pumpkin seeds','Hummus toast with cucumber and pear','Black bean breakfast wrap with salsa','Quinoa porridge with soy milk and apple','Tofu scramble with spinach and toast']],
 [['@ with brown rice and kachumber','@ with chapati and bhindi','@ with millet and carrot salad','@ with jeera rice and green beans','@ with roti and cabbage sabzi','@ with lemon rice and cucumber','@ with dosa and tomato chutney'],['@ with quinoa and roasted peppers','@ with wholegrain pita and slaw','@ with brown rice and broccoli','@ with wholewheat pasta and spinach','@ with sweet potato and kale','@ with couscous and courgette','@ with corn tortillas and salsa']],
@@ -54,7 +54,8 @@ let sets=Math.min([2,2,3,3][times.indexOf(mins)],1+q.level),reps=Math.max(5,8+q.
 if(i>0)arr.push(arr.shift())
 return ['Full-body strength',['Warm up · 5 min easy movement',...arr.map(x=>x+' · '+sets+' × '+reps+(x.includes('One-arm')||x==='Dead bugs'||x==='Pallof press'?' per side':'')),q.goal===0?'Cool down · 3 min easy walking':'Finish with a comfortable walk in the remaining time']]}
 function adjust(n){s.adjust=n;plan()}
-function kExtra(i){
-if(i===3||s.meals[d+'-'+i].name.toLowerCase().includes('paneer'))return ''
+function kExtra(i){return extraFor(i,s.meals[d+"-"+i].name)}
+function extraFor(i,title){
+if(i===3||title.toLowerCase().includes('paneer'))return ''
 return [' + '+[['curd','paneer','plain yogurt'],['soy yogurt','sprouted lentils','tofu'],['an egg','curd','plain yogurt'],['an egg','curd','plain yogurt']][q.diet][i],['',' + cucumber salad',' + steamed vegetables'][i],[' + banana',' + sweet potato',' + fruit'][i],['',' + seasonal greens',' + mixed vegetables'][i]][q.goal]
 }

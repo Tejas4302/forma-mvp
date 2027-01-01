@@ -1,6 +1,6 @@
 # Forma investor demo
 
-Serve this directory at the site root with any static HTTP server. No environment variables or installation required. On Vercel use Other and no build command.
+Deploy this repository at the root of a Vercel project with the Other preset. The coach needs the Node function in api and Vercel AI Gateway access via OIDC or a server-only AI_GATEWAY_API_KEY. AI_GATEWAY_MODEL can override the default structured-output model. Static servers support only non-AI features.
 
 ## A two-minute walkthrough
 
@@ -13,4 +13,10 @@ Serve this directory at the site root with any static HTTP server. No environmen
 
 ## Scope
 
-This is a local-first simulation with fictional people. Profiles, reviews, check-ins and progress use browser storage. There is no cross-device sync, clinical verification, live chat, or payment processing. Never enter real health information. The sample week is fixed so the demo is repeatable. The recommender uses rules and per-ingredient feedback scores, not a generative model. All exercise clips are illustrative. A qualified professional should review the training and nutrition content before use outside a demo.
+This is a local-first simulation with fictional people. Profiles, reviews, check-ins and progress use browser storage. There is no cross-device sync, clinical verification, live chat, or payment processing. Never enter real health information. The sample week is fixed so the demo is repeatable. The coach uses a live generative model. The planner uses rules and meal preference scores. Sending a message shares the recent conversation and a selected plan summary with OpenAI through Vercel AI Gateway. Do not use real health data. All exercise clips are illustrative. A qualified professional should review the training and nutrition content before use outside a demo.
+
+## AI demo
+
+Start with a reset sample week. Open Coach and send “I am tired and have 20 minutes. Make training easier and swap dinner for Indian lentils.” Review the exact changes and apply them. Follow up with “What changed and how am I doing this week?” Check Training and Nutrition. Undo in Coach before logging the updated items.
+
+Per-instance throttling limits requests in this demo. Before wider launch add authenticated sessions, durable quotas, privacy controls and clinical review.

@@ -1,0 +1,13 @@
+.coachGrid{grid-template-columns:minmax(0,1.7fr) minmax(315px,1fr)}
+.coachBox{display:flex;flex-direction:column;gap:16px}
+.coachIcon{background:var(--lime);padding:10px;display:flex;border-radius:14px}
+#thread{min-height:148px;max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:14px;padding-right:5px;flex:1 1 auto;scrollbar-width:thin}
+.bubble{padding:15px 18px;line-height:1.55;background:#f1f3ef;max-width:92%;border-radius:4px 17px 17px;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble.mine{align-self:flex-end;border-radius:17px 4px 17px 17px;background:#22261f;color:white}
+.suggestions{display:flex;gap:7px;align-items:flex-start;flex-direction:column}.suggestions button{text-align:left;font-size:14px;padding:10px 13px}
+#sendCoach{border:1px solid #bcc3b8;border-radius:16px;padding:10px;display:flex;gap:6px;align-items:center}
+#sendCoach:focus-within{outline:2px solid #a8d948}#sendCoach textarea{font:inherit;line-height:1.4;resize:vertical;border:0;padding:5px;min-width:0;flex:1;outline:none}
+#sendCoach button:disabled{opacity:.5}.coachBox>small{font-size:13px}.coachGrid .days{gap:3px;flex-wrap:wrap}.coachGrid .day{font-size:12px;padding:9px 3px;min-width:31px}.coachGrid .day small{font-size:11px}
+.revision{padding:12px 0;border-top:1px solid #dce1d7;display:grid;gap:6px}.revision strong{color:#385015;font-size:15px}.proposal{border:1px solid #c4de91;background:#f6fce9;border-radius:18px;padding:16px}.proposal h3{margin-bottom:12px}.proposal .flex{flex-wrap:wrap}.coachGrid .dark small{color:#ccd3c6}
+@media(max-width:1010px){.coachGrid{grid-template-columns:1fr}.coachGrid .stack{grid-template-columns:1fr}.coachBox{padding:15px}.bubble{font-size:15px}.coachGrid #thread{max-height:53vh}.coachGrid .days{margin-bottom:8px}}
+@media(max-width:400px){#sidebar button{font-size:10px}.coachBox .row{gap:2px}.coachBox .link{font-size:12px}}
